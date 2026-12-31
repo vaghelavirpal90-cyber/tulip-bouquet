@@ -16,8 +16,11 @@ canvas{width:100%;height:0;flex:1;min-height:0;image-rendering:pixelated;display
 #msg b{display:block;font:italic bold 38px 'Dancing Script',cursive,Georgia,serif;color:#ff8fa8;text-shadow:0 0 12px #ff4f7a;animation:glow 1.8s ease-in-out infinite alternate}
 @keyframes glow{to{text-shadow:0 0 26px #ff7a9c;transform:scale(1.06)}}
 
+#play-song{position:fixed;top:14px;right:14px;z-index:5;border:1px solid #ff9eb455;border-radius:22px;padding:10px 16px;background:rgba(35,15,24,.9);color:#ffd9e3;font:12px Arial,sans-serif;letter-spacing:.5px;box-shadow:0 0 18px #ff729533}
+#play-song:disabled{opacity:.7}
 </style></head><body>
 <div id="app"><canvas id="c" width="360" height="560"></canvas><div id="msg">Happy New Year 2027</div><section id="code-panel"><div id="code-head"><span>bouquet.js · live animation</span><span id="code-dots"><i></i><i></i><i></i></span></div><div id="code-lines"></div></section></div>
+<button id="play-song" type="button">▶ Play song</button>
 <iframe id="song" title="Romantic song" src="https://www.youtube-nocookie.com/embed/-9w3MXokF6Q?autoplay=1&mute=0&loop=1&playlist=-9w3MXokF6Q&controls=0&playsinline=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script id="src">
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -244,4 +247,13 @@ requestAnimationFrame(frame);
 })();
 </script>
 
+
+<script>
+document.getElementById("play-song").addEventListener("click", function () {
+  const frame = document.getElementById("song");
+  frame.src = "https://www.youtube-nocookie.com/embed/-9w3MXokF6Q?autoplay=1&mute=0&loop=1&playlist=-9w3MXokF6Q&controls=0&playsinline=1";
+  this.textContent = "♫ Music playing";
+  this.disabled = true;
+});
+</script>
 </body></html>
