@@ -8,18 +8,19 @@ body{display:flex;justify-content:center}
 #app{width:min(100vw,56.25vh);height:100%;display:flex;flex-direction:column}
 canvas{width:100%;height:0;flex:1;min-height:0;image-rendering:pixelated;display:block}
 #msg{text-align:center;padding:4px 8px 6px;color:#ffd9a0;font:italic 15px Georgia,serif;letter-spacing:1px;flex:none}
-#code-panel{height:142px;flex:none;margin:0 9px 10px;padding:9px 11px;box-sizing:border-box;overflow:hidden;border:1px solid #a75b6655;border-radius:10px;background:linear-gradient(145deg,rgba(25,16,17,.96),rgba(8,8,10,.97));box-shadow:0 0 22px #d35b751c,inset 0 1px #ffffff0a}
-#code-head{display:flex;justify-content:space-between;margin-bottom:7px;color:#d98b99;font:10px Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase}
-#code-dots{display:flex;gap:4px}#code-dots i{width:6px;height:6px;border-radius:50%;background:#a65b68}#code-dots i:nth-child(2){background:#d2a36d}#code-dots i:nth-child(3){background:#789b83}
-#code-lines{height:105px;overflow:hidden;font:10px/1.55 ui-monospace,Consolas,monospace;white-space:pre;color:#c9c2c0}
-.code-line{display:block;min-height:15px}.ln{display:inline-block;width:19px;color:#74636a}.kw{color:#d89abb}.fn{color:#e6bd82}.str{color:#a8c995}.num{color:#8fc4d4}.cursor{display:inline-block;width:6px;height:11px;background:#e9a0ad;animation:blink .8s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+#lyrics-panel{height:142px;flex:none;margin:0 9px 10px;padding:15px 12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;border:1px solid #d77b9b66;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(130,48,76,.35),transparent 72%),linear-gradient(145deg,rgba(25,12,20,.97),rgba(8,7,12,.98));box-shadow:0 0 24px #e45c8c24,inset 0 1px #ffffff0a;text-align:center}
+#lyric-line{font:italic 19px/1.35 Georgia,serif;color:#ffe0e9;text-shadow:0 0 14px #ff719d88;transition:opacity .45s,transform .45s;min-height:52px;display:flex;align-items:center;justify-content:center}
+#lyric-sub{font:10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#d99aad;opacity:.85}
+#lyric-line.fade{opacity:0;transform:translateY(7px)}
+#msg b{display:block;font:italic bold 38px 'Dancing Script',cursive,Georgia,serif;color:#ff8fa8;text-shadow:0 0 12px #ff4f7a;animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 26px #ff7a9c;transform:scale(1.06)}}
 #msg b{display:block;font:italic bold 38px 'Dancing Script',cursive,Georgia,serif;color:#ff8fa8;text-shadow:0 0 12px #ff4f7a;animation:glow 1.8s ease-in-out infinite alternate}
 @keyframes glow{to{text-shadow:0 0 26px #ff7a9c;transform:scale(1.06)}}
 
 #play-song{position:fixed;top:14px;right:14px;z-index:5;border:1px solid #ff9eb455;border-radius:22px;padding:10px 16px;background:rgba(35,15,24,.9);color:#ffd9e3;font:12px Arial,sans-serif;letter-spacing:.5px;box-shadow:0 0 18px #ff729533}
 #play-song:disabled{opacity:.7}
 </style></head><body>
-<div id="app"><canvas id="c" width="360" height="560"></canvas><div id="msg">Happy New Year 2027</div><section id="code-panel"><div id="code-head"><span>bouquet.js · live animation</span><span id="code-dots"><i></i><i></i><i></i></span></div><div id="code-lines"></div></section></div>
+<div id="app"><canvas id="c" width="360" height="560"></canvas><div id="msg">Happy New Year 2027</div><section id="lyrics-panel"><div id="lyric-sub">A little love, just for you</div><div id="lyric-line">When the whole world fades, your light stays.</div></section></div>
 <button id="play-song" type="button">▶ Play song</button>
 <iframe id="song" title="Romantic song" src="https://www.youtube-nocookie.com/embed/-9w3MXokF6Q?autoplay=1&mute=0&loop=1&playlist=-9w3MXokF6Q&controls=0&playsinline=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0"></iframe>
 <script id="src">
@@ -231,19 +232,24 @@ requestAnimationFrame(frame);
 </script>
 <script>
 (() => {
- const target = document.getElementById("code-lines");
- const lines = ["const bouquet = createTulips();","const petals = addFallingPetals(75);","","function bloom(time) {","  const progress = easeInOut(time);","  bouquet.assemble(progress);","  petals.drift({ wind: \"soft\" });","  requestAnimationFrame(bloom);","}"];
- let row = 0, col = 0, output = "";
- function paint() {
-  const visible = output.split("\\n");
-  target.innerHTML = visible.map((v,i) => `<span class="code-line"><span class="ln">${String(i+1).padStart(2,"0")}</span>${v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(const|function)/g,'<b class="kw">$1</b>').replace(/(createTulips|addFallingPetals|easeInOut|assemble|drift|requestAnimationFrame)/g,'<b class="fn">$1</b>').replace(/("soft")/g,'<b class="str">$1</b>')}${i===visible.length-1?'<i class="cursor"></i>':""}</span>`).join("");
- }
- function type() {
-  if (row >= lines.length) { setTimeout(() => { row=0; col=0; output=""; paint(); type(); }, 1900); return; }
-  if (col < lines[row].length) output += lines[row][col++]; else { output += "\\n"; row++; col=0; }
-  paint(); setTimeout(type, lines[row] && lines[row].length ? 30 : 160);
- }
- type();
+ const line = document.getElementById("lyric-line");
+ const words = [
+  "When the whole world fades, your light stays.",
+  "Every little moment blooms into something beautiful.",
+  "If love had a colour, it would look like these tulips.",
+  "And when you say yes, my whole world blooms.",
+  "A thousand petals, one feeling — you.",
+  "Stay close, and let this moment last."
+ ];
+ let i = 0;
+ setInterval(() => {
+   line.classList.add("fade");
+   setTimeout(() => {
+     i = (i + 1) % words.length;
+     line.textContent = words[i];
+     line.classList.remove("fade");
+   }, 450);
+ }, 3600);
 })();
 </script>
 
