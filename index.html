@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tulip Bouquet</title>
+<style>
+html,body{margin:0;height:100%;background:#070504;overflow:hidden}
+body{display:flex;justify-content:center}
+#app{width:min(100vw,56.25vh);height:100%;display:flex;flex-direction:column}
+canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+pre{flex:1;min-height:0;margin:0;padding:6px 10px;font:9px/1.45 monospace;color:#cfc6c0;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+</style></head><body>
+<div id="app"><canvas id="c" width="360" height="440"></canvas><pre><div id="code"></div></pre></div>
+<script id="src">
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const img = ctx.createImageData(W, H), buf = img.data, zb = new Float32Array(W * H);
+const P = [];                       // every block of the bouquet
+const R = (a, b) => a + Math.random() * (b - a);
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+function add(x, y, z, col, light, size = 3, delay = 0) {
+  P.push({x, y, z, size,
+    c: col.map(v => Math.min(255, v * light)),
+    sx: R(-160, 160), sy: R(-260, -60), sz: R(-160, 160),
+    d: delay + R(0, .5)});
+}
+
+// wrapping paper: an open cone, higher at the back
+for (let i = 0; i <= 90; i++) for (let j = 0; j <= 300; j++) {
+  const s = i / 90, a = j / 300 * Math.PI * 2;
+  const front = Math.cos(a);
+  const top = 75 - front * 40 + Math.sin(a * 5) * 8 + Math.pow(Math.abs(Math.sin(a)), 6) * 22;
+  const y = -95 + s * (top + 95);
+  const r = 16 + Math.pow(s, 1.1) * 105;
+  const fold = .82 + .18 * Math.sin(a * 9 + s * 3);
+  const edge = s > .97 ? 1.3 : 1;
+  add(Math.sin(a) * r, y, front * r * .62, [178, 138, 96],
+      fold * edge * (.65 + .35 * Math.abs(Math.sin(a + .9))), 3, .3);
+}
+// bottom of the wrap
+for (let i = 0; i <= 34; i++) for (let j = 0; j <= 70; j++) {
+  const s = i / 34, a = j / 70 * Math.PI * 2;
+  const r = 16 + Math.sin(s * Math.PI * .6) * 30;
+  add(Math.sin(a) * r, -95 - s * 68, Math.cos(a) * r * .7, [170, 130, 90],
+      .7 + .3 * Math.sin(a * 11), 3, 0);
+}
+
+// tulips
+const heads = [
+  [-78,108,8], [-28,112,42], [28,110,44], [80,106,10],
+  [-56,140,18], [0,142,30], [56,138,16],
+  [-34,166,-6], [30,168,-4], [-72,142,-22], [72,144,-24],
+  [0,185,-24], [-8,120,52]
+];
+heads.forEach(([hx, hy, hz], n) => {
+  // stem
+  for (let i = 0; i < 90; i++) {
+    const s = i / 89;
+    for (let k = 0; k < 4; k++)
+      add(hx * s + k - 2, -85 + (hy + 85) * s, hz * s, [72, 122, 52], R(.7, 1.1), 3, .6);
+  }
+  const tall = R(40, 48), wide = R(20, 23), turn = R(0, 6);
+  for (let p = 0; p < 6; p++) {
+    const outer = p % 2 == 0;
+    for (let i = 0; i <= 26; i++) for (let j = 0; j <= 16; j++) {
+      const s = i / 26, u = j / 8 - 1;
+      const width = Math.sin(Math.PI * (.13 + .84 * s));
+      const a = turn + p * Math.PI / 3 + u * .72 * (1 - Math.pow(s, 4) * .65);
+      const r = wide * Math.pow(Math.sin(Math.PI * (.08 + .77 * s)), .7) * (outer ? 1.08 : .9);
+      const y = hy - 8 + tall * s * (1 - .18 * u * u * s);
+      let col = mix([247, 178, 180], [214, 62, 92], Math.min(1, s * 1.15));
+      col = mix(col, [255, 214, 210], Math.pow(Math.abs(u), 3) * .75);
+      const light = .72 + .28 * Math.cos(a - .6) + (width - .7) * .15;
+      add(hx + Math.sin(a) * r, y, hz + Math.cos(a) * r, col, light, 2, .9 + n * .08);
+    }
+  }
+});
+
+// leaves
+for (let n = 0; n < 22; n++) {
+  const tx = R(-85, 85), ty = R(65, 125), tz = R(-20, 45);
+  for (let i = 0; i <= 45; i++) for (let j = -4; j <= 4; j++) {
+    const s = i / 45, w = Math.sin(Math.PI * s) * 9;
+    add(tx * s + j / 4 * w, -70 + (ty + 70) * s, tz * s + Math.abs(j), [84, 132, 54],
+        .6 + .4 * s + (j == 0 ? .25 : 0), 2, .6);
+  }
+}
+
+// ribbon bow
+const pink = [204, 92, 100];
+function ribbon(fx, fy, fz, w, delay) {
+  for (let i = 0; i <= 60; i++) for (let j = -5; j <= 5; j++) {
+    const t = i / 60;
+    add(fx(t), fy(t) + j / 5 * w, fz(t), pink, 1.05 - Math.abs(j) * .05 + .12 * Math.sin(t * 9), 3, delay);
+  }
+}
+for (const side of [-1, 1]) {
+  ribbon(t => side * Math.sin(t * Math.PI) * 52, t => -92 + Math.sin(t * Math.PI * 2) * 17,
+         t => 38 + Math.sin(t * Math.PI) * 8, 7, 2.2);
+  ribbon(t => side * (4 + t * 38), t => -96 - t * 78, t => 40 + t * 8, 8, 2.4);
+}
+for (let i = 0; i < 300; i++) add(R(-10, 10), -92 + R(-9, 9), R(40, 47), pink, R(.85, 1.15), 3, 2.5);
+
+// falling petals
+const fall = Array.from({length: 75}, () => ({x: R(0, W), y: R(0, H), v: R(9, 26), f: R(0, 6), s: R(3, 7) | 0}));
+
+function block(px, py, z, size, r, g, b) {
+  for (let y = py; y < py + size; y++) for (let x = px; x < px + size; x++) {
+    if (x < 0 || y < 0 || x >= W || y >= H) continue;
+    const k = y * W + x;
+    if (z <= zb[k]) continue;
+    zb[k] = z;
+    const q = k * 4, line = y % 3 == 0 ? .82 : 1;
+    buf[q] = r * line; buf[q + 1] = g * line; buf[q + 2] = b * line;
+  }
+}
+
+// background glow with a soft light beam
+const bg = new Uint8ClampedArray(W * H * 4);
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  const d = Math.hypot(x - W / 2, y - H * .45) / 250;
+  const glow = Math.max(0, 1 - d);
+  const beam = Math.max(0, 1 - Math.abs(x - y * .45 - 10) / 45) * (1 - y / H);
+  const fade = Math.min(1, (H - y) / 60);
+  bg.set([7 + (44 * glow + 40 * beam) * fade, 5 + (27 * glow + 27 * beam) * fade,
+          4 + (16 * glow + 16 * beam) * fade, 255], (y * W + x) * 4);
+}
+
+let start = null;
+function frame(now) {
+  if (start === null) start = now;
+  const t = (now - start) / 1000;
+  buf.set(bg);
+  zb.fill(-1e9);
+  const rot = Math.sin(t * .6) * .45, cs = Math.cos(rot), sn = Math.sin(rot);
+  for (const p of P) {
+    let k = Math.max(0, Math.min(1, (t - p.d) / 1.6));
+    if (k === 0) continue;
+    k = 1 - Math.pow(1 - k, 3);
+    const x = p.sx + (p.x - p.sx) * k;
+    const y = p.sy + (p.y - p.sy) * k;
+    const z = p.sz + (p.z - p.sz) * k;
+    const xr = x * cs + z * sn, zr = z * cs - x * sn;
+    const f = 600 / (600 - zr) * 1.02;
+    block(Math.round(W / 2 + xr * f), Math.round(H / 2 + 18 - (y - zr * .12) * f),
+          zr, p.size, p.c[0], p.c[1], p.c[2]);
+  }
+  for (const q of fall) {
+    const y = (q.y + t * q.v) % H;
+    const x = q.x + Math.sin(t + q.f) * 14;
+    block(x | 0, y | 0, q.s > 5 ? 500 : -500, q.s, 196, 98, 100);
+  }
+  ctx.putImageData(img, 0, 0);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// type this program underneath, line by line
+const text = document.getElementById('src').textContent.trim();
+const out = document.getElementById('code');
+let at = 0;
+setInterval(() => {
+  at = (at + 3) % text.length;
+  out.textContent = text.slice(Math.max(0, at - 900), at) + '▌';
+}, 40);
+</script></body></html>
