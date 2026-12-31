@@ -166,7 +166,9 @@ function frame(now) {
   const zoom = 1 + Math.sin(t * 1.3) * .035;
   const rot = Math.sin(t * .8) * .55 + spin, cs = Math.cos(rot), sn = Math.sin(rot);
   for (const p of P) {
-    let k = Math.max(0, Math.min(1, (t - p.d) / 1.6));
+    // repeats forever: build, hold, scatter, build again
+    const tc = t % 12;
+    let k = Math.max(0, Math.min(1, (tc - p.d) / 1.6, (12 - tc) / 1.4));
     if (k === 0) continue;
     k = 1 - Math.pow(1 - k, 3);
     const high = Math.max(0, p.y + 60) / 240;      // tops sway more
