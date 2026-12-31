@@ -8,8 +8,11 @@ body{display:flex;justify-content:center}
 #app{width:min(100vw,56.25vh);height:100%;display:flex;flex-direction:column}
 canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
 pre{flex:1;min-height:0;margin:0;padding:6px 10px;font:9px/1.45 monospace;color:#cfc6c0;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#msg{text-align:center;padding:4px 8px 6px;color:#ffd9a0;font:italic 15px Georgia,serif;letter-spacing:1px}
+#msg b{display:block;font:italic bold 38px 'Dancing Script',cursive,Georgia,serif;color:#ff8fa8;text-shadow:0 0 12px #ff4f7a;animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 26px #ff7a9c;transform:scale(1.06)}}
 </style></head><body>
-<div id="app"><canvas id="c" width="360" height="440"></canvas><pre><div id="code"></div></pre></div>
+<div id="app"><canvas id="c" width="360" height="440"></canvas><div id="msg">Happy New Year 2027<b>Vani 🌷</b></div><pre><div id="code"></div></pre></div>
 <script id="src">
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height;
