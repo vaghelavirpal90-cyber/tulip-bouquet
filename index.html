@@ -7,12 +7,11 @@ html,body{margin:0;height:100%;background:#070504;overflow:hidden}
 body{display:flex;justify-content:center}
 #app{width:min(100vw,56.25vh);height:100%;display:flex;flex-direction:column}
 canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
-pre{flex:1;min-height:0;margin:0;padding:6px 10px;font:9px/1.45 monospace;color:#cfc6c0;white-space:pre-wrap;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 #msg{text-align:center;padding:4px 8px 6px;color:#ffd9a0;font:italic 15px Georgia,serif;letter-spacing:1px}
 #msg b{display:block;font:italic bold 38px 'Dancing Script',cursive,Georgia,serif;color:#ff8fa8;text-shadow:0 0 12px #ff4f7a;animation:glow 1.8s ease-in-out infinite alternate}
 @keyframes glow{to{text-shadow:0 0 26px #ff7a9c;transform:scale(1.06)}}
 </style></head><body>
-<div id="app"><canvas id="c" width="360" height="440"></canvas><div id="msg">Happy New Year 2027<b>Vani 🌷</b></div><pre><div id="code"></div></pre></div>
+<div id="app"><canvas id="c" width="360" height="560"></canvas><div id="msg">Happy New Year 2027<b>Vani 🌷</b></div></div>
 <script id="src">
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height;
@@ -169,10 +168,14 @@ function frame(now) {
   const zoom = 1 + Math.sin(t * 1.3) * .035;
   const rot = Math.sin(t * .8) * .55 + spin, cs = Math.cos(rot), sn = Math.sin(rot);
   for (const p of P) {
-    // Clear 10-second loop: assemble, hold, scatter, pause, repeat.
-    const tc = t % 10;
-    let k = Math.max(0, Math.min(1, (tc - p.d) / 2.8));
-    if (tc > 7.2) k *= Math.max(0, Math.min(1, (9.0 - tc) / 1.8));
+    // Reliable 8-second loop: assemble, hold, scatter, pause, repeat.
+    const tc = t % 8;
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const assemble = clamp01((tc - p.d * .3) / 2.2);
+    let k;
+    if (tc < 4.6) k = assemble;
+    else if (tc < 6.6) k = 1 - clamp01((tc - 4.6) / 2);
+    else k = 0;
     if (k <= 0.001) continue;
     k = 1 - Math.pow(1 - k, 3);
     const high = Math.max(0, p.y + 60) / 240;      // tops sway more
@@ -203,12 +206,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-// type this program underneath, line by line
-const text = document.getElementById('src').textContent.trim();
-const out = document.getElementById('code');
-let at = 0;
-setInterval(() => {
-  at = (at + 3) % text.length;
-  out.textContent = text.slice(Math.max(0, at - 900), at) + '▌';
-}, 40);
 </script></body></html>
