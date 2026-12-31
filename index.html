@@ -10,8 +10,10 @@ canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
 #msg{text-align:center;padding:4px 8px 6px;color:#ffd9a0;font:italic 15px Georgia,serif;letter-spacing:1px}
 #msg b{display:block;font:italic bold 38px 'Dancing Script',cursive,Georgia,serif;color:#ff8fa8;text-shadow:0 0 12px #ff4f7a;animation:glow 1.8s ease-in-out infinite alternate}
 @keyframes glow{to{text-shadow:0 0 26px #ff7a9c;transform:scale(1.06)}}
+#music{position:fixed;right:14px;bottom:14px;z-index:5;border:1px solid #e9a6ad;background:rgba(28,15,14,.88);color:#ffe1d2;border-radius:24px;padding:10px 16px;font:13px Georgia,serif;letter-spacing:.4px;box-shadow:0 0 14px #a94b6255}
 </style></head><body>
 <div id="app"><canvas id="c" width="360" height="560"></canvas><div id="msg">Happy New Year 2027</div></div>
+<button id="music" type="button">♫ Play music</button>
 <script id="src">
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height;
@@ -206,4 +208,51 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-</script></body></html>
+</script>
+<script>
+(() => {
+  const button = document.getElementById('music');
+  let audio = null, timer = null, playing = false, step = 0;
+  const melody = [523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,
+                  523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+  function note(freq, when, length, volume) {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, when);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(volume, when + .08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + length);
+    osc.connect(gain); gain.connect(audio.destination);
+    osc.start(when); osc.stop(when + length + .03);
+  }
+  function playPhrase() {
+    if (!playing) return;
+    const now = audio.currentTime + .04;
+    for (let i = 0; i < 8; i++) {
+      const f = melody[(step + i) % melody.length];
+      note(f, now + i * .34, .62, .055);
+      if (i % 2 === 0) note(f / 2, now + i * .34, .9, .018);
+    }
+    step = (step + 8) % melody.length;
+  }
+  button.addEventListener('click', async () => {
+    if (!audio) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) { button.textContent = 'Music unavailable'; return; }
+      audio = new AudioContext();
+    }
+    if (playing) {
+      playing = false;
+      clearInterval(timer);
+      button.textContent = '♫ Play music';
+      return;
+    }
+    await audio.resume();
+    playing = true;
+    button.textContent = 'Ⅱ Pause music';
+    playPhrase();
+    timer = setInterval(playPhrase, 2720);
+  });
+})();
+</script>
+</body></html>
